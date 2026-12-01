@@ -1,10 +1,12 @@
 from typing import Sequence
 
+from django.db.models import Model
 from rest_framework.decorators import permission_classes
 from rest_framework.fields import CharField, ChoiceField
 from rest_framework.filters import FilterBackendProtocol
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.serializers import ModelSerializer
 from rest_framework.test import APIClient
 from typing_extensions import assert_type
 
@@ -49,3 +51,16 @@ def test_field_constructor_types() -> None:
     # Field.__new__ returns an instance of the class it is called on, and __deepcopy__ rebuilds that class.
     assert_type(ChoiceField(choices=[("a", "A")]), ChoiceField)
     assert_type(CharField(max_length=3).__deepcopy__({}), CharField)
+
+
+def test_model_serializer_meta_types() -> None:
+    # ModelSerializer declares no Meta at runtime, so a serializer's own Meta overrides nothing.
+    class BookModel(Model):
+        pass
+
+    class BookSerializer(ModelSerializer):
+        class Meta:
+            model = BookModel
+            fields = ("id",)
+
+    assert_type(BookSerializer.Meta.model, type[BookModel])
