@@ -7,7 +7,7 @@ from rest_framework.filters import FilterBackendProtocol
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.serializers import ModelSerializer
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APITestCase
 from typing_extensions import assert_type
 
 
@@ -65,3 +65,14 @@ def test_model_serializer_meta_types() -> None:
 
     book_model: type[BookModel] = BookSerializer.Meta.model
     assert book_model is BookModel
+
+
+def test_test_case_client_class_types() -> None:
+    # Django's test case instantiates client_class for each test, so it holds the client class.
+    class SessionAPIClient(APIClient):
+        pass
+
+    class SessionTestCase(APITestCase):
+        client_class = SessionAPIClient
+
+    assert_type(SessionTestCase.client_class, type[SessionAPIClient])
