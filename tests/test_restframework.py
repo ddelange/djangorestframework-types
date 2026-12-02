@@ -1,12 +1,12 @@
-from typing import Sequence
+from typing import Any, Sequence
 
 from django.db.models import Model
 from rest_framework.decorators import permission_classes
-from rest_framework.fields import CharField, ChoiceField, DecimalField, DurationField, FileField
+from rest_framework.fields import CharField, ChoiceField, DecimalField, DurationField, Field, FileField
 from rest_framework.filters import FilterBackendProtocol
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
-from rest_framework.serializers import ModelSerializer
+from rest_framework.serializers import ModelSerializer, Serializer
 from rest_framework.test import APIClient, APITestCase
 from typing_extensions import assert_type
 
@@ -82,3 +82,18 @@ def test_test_case_client_class_types() -> None:
 
     client: APIClient = SessionTestCase.client_class()
     assert isinstance(client, APIClient)
+
+
+def test_serializer_get_fields_override_can_name_a_bare_field() -> None:
+    """
+    The fields of a serializer are not one field type,
+    so an override that annotates them names Field without arguments.
+    """
+
+    class FieldsSerializer(Serializer):
+        def get_fields(self) -> dict[str, Field]:
+            fields = super().get_fields()
+            fields["extra"] = CharField()
+            return fields
+
+    assert_type(FieldsSerializer().get_fields(), dict[str, Field[Any, Any, Any, Any]])
