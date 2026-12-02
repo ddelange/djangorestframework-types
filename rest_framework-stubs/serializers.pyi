@@ -10,6 +10,7 @@ from typing import (
     Any,
     Literal,
     NoReturn,
+    overload,
 )
 
 from django.db import models
@@ -83,6 +84,9 @@ class BaseSerializer(Field[Any, Any, Any, Any]):
     instance: Any | None
     initial_data: Any
     _context: dict[str, Any]
+    @overload
+    def __new__(cls, *args: Any, many: Literal[True], **kwargs: Any) -> ListSerializer: ...
+    @overload
     def __new__(cls, *args: Any, **kwargs: Any) -> Self: ...
     def __class_getitem__(cls, *args: Any, **kwargs: Any) -> Any: ...
     def __init__(
