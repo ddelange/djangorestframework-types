@@ -8,7 +8,7 @@ from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.serializers import ModelSerializer, Serializer
-from rest_framework.test import APIClient, APITestCase
+from rest_framework.test import APIClient, APIRequestFactory, APITestCase
 from rest_framework.views import APIView
 from typing_extensions import assert_type
 
@@ -122,3 +122,22 @@ class HidingJSONField(JSONField):
 
 def test_json_field_to_representation_type() -> None:
     assert_type(JSONField().to_representation({"a": 1}), Any)
+
+
+def test_test_client_takes_headers_and_query_params() -> None:
+    """DRF's test client forwards headers and query_params to Django's, which has taken both since 4.2 and 5.1."""
+    client = APIClient()
+    headers = {"Referer": "https://example.com"}
+    query_params = {"tag": ["a", "b"], "page": "2"}
+
+    client.get("/api/v1/foo", headers=headers, query_params=query_params)
+    client.post("/api/v1/foo", {"a": 1}, format="json", headers=headers, query_params=query_params)
+    client.put("/api/v1/foo", {"a": 1}, format="json", headers=headers, query_params=query_params)
+    client.patch("/api/v1/foo", {"a": 1}, format="json", headers=headers, query_params=query_params)
+    client.delete("/api/v1/foo", headers=headers, query_params=query_params)
+    client.options("/api/v1/foo", headers=headers, query_params=query_params)
+
+    factory = APIRequestFactory()
+    factory.get("/api/v1/foo", headers=headers, query_params=query_params)
+    factory.post("/api/v1/foo", {"a": 1}, format="json", headers=headers, query_params=query_params)
+    factory.generic("GET", "/api/v1/foo", headers=headers, query_params=query_params)
