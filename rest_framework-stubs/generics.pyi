@@ -1,4 +1,4 @@
-from collections.abc import Collection, Sequence
+from collections.abc import Sequence
 from typing import Any, TypeVar
 
 from django.db.models import Manager, Model
@@ -6,7 +6,7 @@ from django.db.models.query import QuerySet
 from django.http.response import HttpResponse
 from rest_framework import mixins, views
 from rest_framework.filters import FilterBackendProtocol
-from rest_framework.pagination import BasePagination
+from rest_framework.pagination import BasePagination, _Sliceable
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
@@ -33,7 +33,7 @@ class GenericAPIView(views.APIView):
     def get_serializer_context(self) -> dict[str, Any]: ...
     def filter_queryset(self, queryset: _Q) -> _Q: ...
     def paginator(self) -> BasePagination | None: ...
-    def paginate_queryset(self, queryset: Collection[_Row]) -> list[_Row] | None: ...
+    def paginate_queryset(self, queryset: _Sliceable[_Row]) -> list[_Row] | None: ...
     def get_paginated_response(self, data: Any) -> Response: ...
     def get_queryset(self) -> QuerySet[_MT_co]: ...
 
