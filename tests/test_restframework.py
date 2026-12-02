@@ -6,8 +6,10 @@ from rest_framework.fields import CharField, ChoiceField, DecimalField, Duration
 from rest_framework.filters import FilterBackendProtocol
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.request import Request
 from rest_framework.serializers import ModelSerializer, Serializer
 from rest_framework.test import APIClient, APITestCase
+from rest_framework.views import APIView
 from typing_extensions import assert_type
 
 
@@ -97,3 +99,13 @@ def test_serializer_get_fields_override_can_name_a_bare_field() -> None:
             return fields
 
     assert_type(FieldsSerializer().get_fields(), dict[str, Field[Any, Any, Any, Any]])
+
+
+class DeniedView(APIView):
+    """DRF's permission_denied takes the code of the PermissionDenied it raises."""
+
+    def check_permissions(self, request: Request) -> None:
+        self.permission_denied(request, message="Not today.", code="not_today")
+
+    def check_object_permissions(self, request: Request, obj: object) -> None:
+        super().permission_denied(request, code="not_today")
