@@ -15,6 +15,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import ModelSerializer, Serializer
 from rest_framework.test import APIClient, APITestCase
+from rest_framework.views import APIView
 from typing_extensions import assert_type
 
 
@@ -124,3 +125,13 @@ class AuditedDetailView(RetrieveUpdateDestroyAPIView):
 
     def delete(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().delete(request, *args, **kwargs)
+
+
+class DeniedView(APIView):
+    """DRF's permission_denied takes the code of the PermissionDenied it raises."""
+
+    def check_permissions(self, request: Request) -> None:
+        self.permission_denied(request, message="Not today.", code="not_today")
+
+    def check_object_permissions(self, request: Request, obj: object) -> None:
+        super().permission_denied(request, code="not_today")
