@@ -2,7 +2,7 @@ from typing import Any, Sequence
 
 from django.db.models import Model
 from rest_framework.decorators import permission_classes
-from rest_framework.fields import CharField, ChoiceField, DecimalField, DurationField, Field, FileField
+from rest_framework.fields import CharField, ChoiceField, DecimalField, DurationField, Field, FileField, JSONField
 from rest_framework.filters import FilterBackendProtocol
 from rest_framework.generics import (
     CreateAPIView,
@@ -135,3 +135,16 @@ class DeniedView(APIView):
 
     def check_object_permissions(self, request: Request, obj: object) -> None:
         super().permission_denied(request, code="not_today")
+
+
+class HidingJSONField(JSONField):
+    """JSONField.to_representation hands back the stored JSON value (bytes with binary=True), not a str."""
+
+    def to_representation(self, value: dict[str, object] | list[dict[str, object]]) -> object:
+        if self.binary:
+            return super().to_representation(value)
+        return {"hidden": True}
+
+
+def test_json_field_to_representation_type() -> None:
+    assert_type(JSONField().to_representation({"a": 1}), Any)
