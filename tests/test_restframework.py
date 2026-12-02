@@ -4,8 +4,15 @@ from django.db.models import Model
 from rest_framework.decorators import permission_classes
 from rest_framework.fields import CharField, ChoiceField, DecimalField, DurationField, Field, FileField
 from rest_framework.filters import FilterBackendProtocol
-from rest_framework.generics import GenericAPIView
+from rest_framework.generics import (
+    CreateAPIView,
+    GenericAPIView,
+    ListAPIView,
+    RetrieveUpdateDestroyAPIView,
+)
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
 from rest_framework.serializers import ModelSerializer, Serializer
 from rest_framework.test import APIClient, APITestCase
 from typing_extensions import assert_type
@@ -97,3 +104,23 @@ def test_serializer_get_fields_override_can_name_a_bare_field() -> None:
             return fields
 
     assert_type(FieldsSerializer().get_fields(), dict[str, Field[Any, Any, Any, Any]])
+
+
+class AuditedCreateView(CreateAPIView):
+    """A generic view's verbs return what the mixin's action returns: a DRF Response, which an override may return."""
+
+    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().post(request, *args, **kwargs)
+
+
+class AuditedListView(ListAPIView):
+    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().get(request, *args, **kwargs)
+
+
+class AuditedDetailView(RetrieveUpdateDestroyAPIView):
+    def put(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().put(request, *args, **kwargs)
+
+    def delete(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().delete(request, *args, **kwargs)
